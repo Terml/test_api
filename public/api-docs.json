@@ -1,0 +1,193 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Test API",
+    "version": "1.0.0",
+    "description": "Документация API для управления зданиями, организациями и видами деятельности"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Local API Server"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "API-Key",
+        "description": "Статический API ключ"
+      }
+    }
+  },
+  "paths": {
+    "/api/buildings": {
+      "get": {
+        "tags": ["Buildings"],
+        "summary": "Список всех зданий",
+        "security": [{"ApiKeyAuth": []}],
+        "responses": {
+          "200": {"description": "Список зданий"},
+          "401": {"description": "Неверный API ключ"}
+        }
+      }
+    },
+    "/api/buildings/{buildingId}/organizations": {
+      "get": {
+        "tags": ["Buildings"],
+        "summary": "Организации в здании",
+        "security": [{"ApiKeyAuth": []}],
+        "parameters": [
+          {
+            "name": "buildingId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"},
+            "description": "ID здания"
+          }
+        ],
+        "responses": {
+          "200": {"description": "Список организаций в здании"},
+          "404": {"description": "Здание не найдено"},
+          "401": {"description": "Неверный API ключ"}
+        }
+      }
+    },
+    "/api/activities": {
+      "get": {
+        "tags": ["Activities"],
+        "summary": "Список видов деятельности",
+        "security": [{"ApiKeyAuth": []}],
+        "responses": {
+          "200": {"description": "Список видов деятельности"},
+          "401": {"description": "Неверный API ключ"}
+        }
+      }
+    },
+    "/api/activities/{activityId}/organizations": {
+      "get": {
+        "tags": ["Activities"],
+        "summary": "Организации по виду деятельности",
+        "security": [{"ApiKeyAuth": []}],
+        "parameters": [
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"},
+            "description": "ID вида деятельности"
+          }
+        ],
+        "responses": {
+          "200": {"description": "Список организаций по виду деятельности"},
+          "404": {"description": "Вид деятельности не найден"},
+          "401": {"description": "Неверный API ключ"}
+        }
+      }
+    },
+    "/api/organizations/{organizationId}": {
+      "get": {
+        "tags": ["Organizations"],
+        "summary": "Информация об организации",
+        "security": [{"ApiKeyAuth": []}],
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"},
+            "description": "ID организации"
+          }
+        ],
+        "responses": {
+          "200": {"description": "Информация об организации"},
+          "404": {"description": "Организация не найдена"},
+          "401": {"description": "Неверный API ключ"}
+        }
+      }
+    },
+    "/api/search/organizations": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Поиск организаций по названию",
+        "security": [{"ApiKeyAuth": []}],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "string"},
+            "description": "Поисковый запрос"
+          }
+        ],
+        "responses": {
+          "200": {"description": "Результаты поиска"},
+          "400": {"description": "Неверный запрос"},
+          "401": {"description": "Неверный API ключ"}
+        }
+      }
+    },
+    "/api/search/activities/{activityId}/organizations": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Иерархический поиск по виду деятельности",
+        "security": [{"ApiKeyAuth": []}],
+        "parameters": [
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "integer"},
+            "description": "ID вида деятельности"
+          }
+        ],
+        "responses": {
+          "200": {"description": "Организации по виду деятельности и подкатегориям"},
+          "404": {"description": "Вид деятельности не найден"},
+          "401": {"description": "Неверный API ключ"}
+        }
+      }
+    },
+    "/api/search/radius": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Поиск в радиусе",
+        "security": [{"ApiKeyAuth": []}],
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "number", "format": "float"},
+            "description": "Широта"
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": true,
+            "schema": {"type": "number", "format": "float"},
+            "description": "Долгота"
+          },
+          {
+            "name": "radius",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "number", "format": "float", "default": 5},
+            "description": "Радиус в км"
+          }
+        ],
+        "responses": {
+          "200": {"description": "Здания и организации в радиусе"},
+          "400": {"description": "Неверные координаты"},
+          "401": {"description": "Неверный API ключ"}
+        }
+      }
+    }
+  }
+}
